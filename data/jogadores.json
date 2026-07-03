@@ -1,0 +1,17 @@
+[
+    { "id": 3001, "nome": "Lucas Silva", "apelido": "LuckyGamer", "jogoFavoritoId": 2001 },
+    { "id": 3002, "nome": "Ana Souza", "apelido": "AnaFrag", "jogoFavoritoId": 2002 },
+    { "id": 3003, "nome": "Pedro Lima", "apelido": "PedroExplorer", "jogoFavoritoId": 2003 },
+    { "id": 3004, "nome": "Mariana Costa", "apelido": "MariRage", "jogoFavoritoId": 2004 },
+    { "id": 3005, "nome": "Gabriel Santos", "apelido": "GabZera", "jogoFavoritoId": 2005 },
+    { "id": 3006, "nome": "Beatriz Oliveira", "apelido": "BiaTurbo", "jogoFavoritoId": 2006 },
+    { "id": 3007, "nome": "Rafael Almeida", "apelido": "RafaTático", "jogoFavoritoId": 2007 },
+    { "id": 3008, "nome": "Camila Rocha", "apelido": "CamiSurvivor", "jogoFavoritoId": 2008 },
+    { "id": 3009, "nome": "Thiago Martins", "apelido": "ThiKnight", "jogoFavoritoId": 2009 },
+    { "id": 3010, "nome": "Juliana Ferreira", "apelido": "JuFighter", "jogoFavoritoId": 2010 },
+    { "id": 3011, "nome": "Bruno Carvalho", "apelido": "BrunoTarnished", "jogoFavoritoId": 2011 },
+    { "id": 3012, "nome": "Larissa Pereira", "apelido": "LariAim", "jogoFavoritoId": 2012 },
+    { "id": 3013, "nome": "Felipe Barbosa", "apelido": "FeliOutlaw", "jogoFavoritoId": 2013 },
+    { "id": 3014, "nome": "Isabela Ribeiro", "apelido": "BelaDrift", "jogoFavoritoId": 2014 },
+    { "id": 3015, "nome": "Diego Nascimento", "apelido": "DiegoRPG", "jogoFavoritoId": 2001 }
+]

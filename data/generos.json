@@ -1,0 +1,12 @@
+[
+    { "id": 1001, "nome": "RPG", "descricao": "Jogos de interpretação de personagens" },
+    { "id": 1002, "nome": "FPS", "descricao": "Jogos de tiro em primeira pessoa" },
+    { "id": 1003, "nome": "Aventura", "descricao": "Jogos de exploração e narrativa" },
+    { "id": 1004, "nome": "Ação", "descricao": "Jogos com combate e ritmo acelerado" },
+    { "id": 1005, "nome": "Esporte", "descricao": "Jogos baseados em modalidades esportivas" },
+    { "id": 1006, "nome": "Corrida", "descricao": "Jogos de velocidade e competição em veículos" },
+    { "id": 1007, "nome": "Estratégia", "descricao": "Jogos que exigem planejamento e gestão de recursos" },
+    { "id": 1008, "nome": "Terror", "descricao": "Jogos de suspense e sobrevivência com clima de medo" },
+    { "id": 1009, "nome": "Plataforma", "descricao": "Jogos de pular fases com desafios de precisão" },
+    { "id": 1010, "nome": "Luta", "descricao": "Jogos de combate um contra um" }
+]

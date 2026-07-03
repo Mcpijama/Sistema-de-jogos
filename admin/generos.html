@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gêneros (Admin) - Sistema de Jogos</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="container">
+            <h1>🎮 Sistema de Jogos <span class="admin-badge">admin</span></h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Painel</a></li>
+                    <li><a href="jogos.html">Jogos</a></li>
+                    <li><a href="jogadores.html">Jogadores</a></li>
+                    <li><a href="generos.html" class="active">Gêneros</a></li>
+                    <li><a href="../index.html">← Ver Site</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Gerenciar Gêneros</h2>
+            <button class="btn btn-success" onclick="abrirModalNovo()">+ Novo Gênero</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+        </div>
+    </footer>
+
+    <!-- Modal de cadastro/edição -->
+    <div id="meuModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2 id="modalTitulo">Novo Gênero</h2>
+            <input type="hidden" id="id">
+            <div class="form-group">
+                <label for="nome">Nome *</label>
+                <input type="text" id="nome" required>
+            </div>
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <input type="text" id="descricao">
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="btn btn-success" onclick="salvar()">Salvar</button>
+                <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>const DATA_PATH = "../data/";</script>
+    <script src="../js/db.js"></script>
+    <script>
+        const CHAVE = "generos";
+        const modal = document.getElementById("meuModal");
+
+        function listar() {
+            const generos = DB.getAll(CHAVE);
+            const tabela = document.getElementById("tabela");
+
+            if (generos.length === 0) {
+                tabela.innerHTML = `<tr><td colspan="4" class="empty-state">Nenhum gênero cadastrado.</td></tr>`;
+                return;
+            }
+
+            tabela.innerHTML = generos.map(g => `
+                <tr>
+                    <td>${g.id}</td>
+                    <td>${g.nome}</td>
+                    <td>${g.descricao || "-"}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalEdicao(${g.id})">Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="excluir(${g.id})">Excluir</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function abrirModalNovo() {
+            document.getElementById("modalTitulo").textContent = "Novo Gênero";
+            document.getElementById("id").value = "";
+            document.getElementById("nome").value = "";
+            document.getElementById("descricao").value = "";
+            modal.style.display = "block";
+        }
+
+        function abrirModalEdicao(id) {
+            const item = DB.find(CHAVE, id);
+            if (!item) return;
+            document.getElementById("modalTitulo").textContent = "Editar Gênero";
+            document.getElementById("id").value = item.id;
+            document.getElementById("nome").value = item.nome;
+            document.getElementById("descricao").value = item.descricao || "";
+            modal.style.display = "block";
+        }
+
+        function fecharModal() {
+            modal.style.display = "none";
+        }
+
+        function salvar() {
+            const nome = document.getElementById("nome").value.trim();
+            const descricao = document.getElementById("descricao").value.trim();
+            const id = document.getElementById("id").value;
+
+            if (!nome) {
+                alert("O nome é obrigatório.");
+                return;
+            }
+
+            if (id) {
+                DB.update(CHAVE, Number(id), { nome, descricao });
+            } else {
+                DB.add(CHAVE, { nome, descricao });
+            }
+
+            fecharModal();
+            listar();
+        }
+
+        function excluir(id) {
+            const emUso = DB.getAll("jogos").some(j => j.generoId === id);
+            if (emUso) {
+                alert("Não é possível excluir: existem jogos cadastrados com este gênero.");
+                return;
+            }
+            if (confirm("Tem certeza que deseja excluir este gênero?")) {
+                DB.remove(CHAVE, id);
+                listar();
+            }
+        }
+
+        window.onclick = function(event) {
+            if (event.target === modal) fecharModal();
+        };
+
+        dbReady.then(listar);
+    </script>
+</body>
+</html>

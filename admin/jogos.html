@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogos (Admin) - Sistema de Jogos</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="container">
+            <h1>🎮 Sistema de Jogos <span class="admin-badge">admin</span></h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Painel</a></li>
+                    <li><a href="jogos.html" class="active">Jogos</a></li>
+                    <li><a href="jogadores.html">Jogadores</a></li>
+                    <li><a href="generos.html">Gêneros</a></li>
+                    <li><a href="../index.html">← Ver Site</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Gerenciar Jogos</h2>
+            <button class="btn btn-success" onclick="abrirModalNovo()">+ Novo Jogo</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Gênero</th>
+                        <th>Plataforma</th>
+                        <th>Ano</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+        </div>
+    </footer>
+
+    <!-- Modal de cadastro/edição -->
+    <div id="meuModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2 id="modalTitulo">Novo Jogo</h2>
+            <input type="hidden" id="id">
+            <div class="form-group">
+                <label for="nome">Nome do Jogo *</label>
+                <input type="text" id="nome" required>
+            </div>
+            <div class="form-group">
+                <label for="generoId">Gênero *</label>
+                <select id="generoId"></select>
+            </div>
+            <div class="form-group">
+                <label for="plataforma">Plataforma</label>
+                <input type="text" id="plataforma" placeholder="Ex: PC, PS5, Switch...">
+            </div>
+            <div class="form-group">
+                <label for="anoLancamento">Ano de Lançamento</label>
+                <input type="number" id="anoLancamento">
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="btn btn-success" onclick="salvar()">Salvar</button>
+                <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>const DATA_PATH = "../data/";</script>
+    <script src="../js/db.js"></script>
+    <script>
+        const CHAVE = "jogos";
+        const modal = document.getElementById("meuModal");
+
+        function nomeGenero(id) {
+            const g = DB.find("generos", id);
+            return g ? g.nome : "Desconhecido";
+        }
+
+        function listar() {
+            const jogos = DB.getAll(CHAVE);
+            const tabela = document.getElementById("tabela");
+
+            if (jogos.length === 0) {
+                tabela.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum jogo cadastrado.</td></tr>`;
+                return;
+            }
+
+            tabela.innerHTML = jogos.map(j => `
+                <tr>
+                    <td>${j.id}</td>
+                    <td>${j.nome}</td>
+                    <td>${nomeGenero(j.generoId)}</td>
+                    <td>${j.plataforma || "-"}</td>
+                    <td>${j.anoLancamento || "-"}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalEdicao(${j.id})">Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="excluir(${j.id})">Excluir</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function preencherSelectGeneros(generoSelecionado) {
+            const generos = DB.getAll("generos");
+            const select = document.getElementById("generoId");
+
+            if (generos.length === 0) {
+                select.innerHTML = `<option value="">Cadastre um gênero primeiro</option>`;
+            } else {
+                select.innerHTML = generos.map(g =>
+                    `<option value="${g.id}" ${g.id === generoSelecionado ? "selected" : ""}>${g.nome}</option>`
+                ).join("");
+            }
+        }
+
+        function abrirModalNovo() {
+            if (DB.getAll("generos").length === 0) {
+                alert("Cadastre ao menos um Gênero antes de cadastrar um Jogo.");
+                return;
+            }
+            document.getElementById("modalTitulo").textContent = "Novo Jogo";
+            document.getElementById("id").value = "";
+            document.getElementById("nome").value = "";
+            document.getElementById("plataforma").value = "";
+            document.getElementById("anoLancamento").value = "";
+            preencherSelectGeneros(null);
+            modal.style.display = "block";
+        }
+
+        function abrirModalEdicao(id) {
+            const item = DB.find(CHAVE, id);
+            if (!item) return;
+            document.getElementById("modalTitulo").textContent = "Editar Jogo";
+            document.getElementById("id").value = item.id;
+            document.getElementById("nome").value = item.nome;
+            document.getElementById("plataforma").value = item.plataforma || "";
+            document.getElementById("anoLancamento").value = item.anoLancamento || "";
+            preencherSelectGeneros(item.generoId);
+            modal.style.display = "block";
+        }
+
+        function fecharModal() {
+            modal.style.display = "none";
+        }
+
+        function salvar() {
+            const nome = document.getElementById("nome").value.trim();
+            const generoId = Number(document.getElementById("generoId").value);
+            const plataforma = document.getElementById("plataforma").value.trim();
+            const anoLancamento = document.getElementById("anoLancamento").value;
+            const id = document.getElementById("id").value;
+
+            if (!nome || !generoId) {
+                alert("Nome e gênero são obrigatórios.");
+                return;
+            }
+
+            const dados = { nome, generoId, plataforma, anoLancamento: anoLancamento ? Number(anoLancamento) : null };
+
+            if (id) {
+                DB.update(CHAVE, Number(id), dados);
+            } else {
+                DB.add(CHAVE, dados);
+            }
+
+            fecharModal();
+            listar();
+        }
+
+        function excluir(id) {
+            const emUso = DB.getAll("jogadores").some(j => j.jogoFavoritoId === id);
+            if (emUso) {
+                alert("Não é possível excluir: existem jogadores que têm este jogo como favorito.");
+                return;
+            }
+            if (confirm("Tem certeza que deseja excluir este jogo?")) {
+                DB.remove(CHAVE, id);
+                listar();
+            }
+        }
+
+        window.onclick = function(event) {
+            if (event.target === modal) fecharModal();
+        };
+
+        dbReady.then(listar);
+    </script>
+</body>
+</html>

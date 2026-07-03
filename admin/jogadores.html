@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogadores (Admin) - Sistema de Jogos</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="container">
+            <h1>🎮 Sistema de Jogos <span class="admin-badge">admin</span></h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Painel</a></li>
+                    <li><a href="jogos.html">Jogos</a></li>
+                    <li><a href="jogadores.html" class="active">Jogadores</a></li>
+                    <li><a href="generos.html">Gêneros</a></li>
+                    <li><a href="../index.html">← Ver Site</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Gerenciar Jogadores</h2>
+            <button class="btn btn-success" onclick="abrirModalNovo()">+ Novo Jogador</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Apelido</th>
+                        <th>Jogo Favorito</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+        </div>
+    </footer>
+
+    <!-- Modal de cadastro/edição -->
+    <div id="meuModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2 id="modalTitulo">Novo Jogador</h2>
+            <input type="hidden" id="id">
+            <div class="form-group">
+                <label for="nome">Nome *</label>
+                <input type="text" id="nome" required>
+            </div>
+            <div class="form-group">
+                <label for="apelido">Apelido</label>
+                <input type="text" id="apelido">
+            </div>
+            <div class="form-group">
+                <label for="jogoFavoritoId">Jogo Favorito</label>
+                <select id="jogoFavoritoId"></select>
+            </div>
+            <div class="form-buttons">
+                <button type="button" class="btn btn-success" onclick="salvar()">Salvar</button>
+                <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>const DATA_PATH = "../data/";</script>
+    <script src="../js/db.js"></script>
+    <script>
+        const CHAVE = "jogadores";
+        const modal = document.getElementById("meuModal");
+
+        function nomeJogo(id) {
+            const j = DB.find("jogos", id);
+            return j ? j.nome : "Nenhum";
+        }
+
+        function listar() {
+            const jogadores = DB.getAll(CHAVE);
+            const tabela = document.getElementById("tabela");
+
+            if (jogadores.length === 0) {
+                tabela.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum jogador cadastrado.</td></tr>`;
+                return;
+            }
+
+            tabela.innerHTML = jogadores.map(j => `
+                <tr>
+                    <td>${j.id}</td>
+                    <td>${j.nome}</td>
+                    <td>${j.apelido || "-"}</td>
+                    <td>${nomeJogo(j.jogoFavoritoId)}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalEdicao(${j.id})">Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="excluir(${j.id})">Excluir</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function preencherSelectJogos(jogoSelecionado) {
+            const jogos = DB.getAll("jogos");
+            const select = document.getElementById("jogoFavoritoId");
+
+            let opcoes = `<option value="">Nenhum</option>`;
+            opcoes += jogos.map(j =>
+                `<option value="${j.id}" ${j.id === jogoSelecionado ? "selected" : ""}>${j.nome}</option>`
+            ).join("");
+            select.innerHTML = opcoes;
+        }
+
+        function abrirModalNovo() {
+            document.getElementById("modalTitulo").textContent = "Novo Jogador";
+            document.getElementById("id").value = "";
+            document.getElementById("nome").value = "";
+            document.getElementById("apelido").value = "";
+            preencherSelectJogos(null);
+            modal.style.display = "block";
+        }
+
+        function abrirModalEdicao(id) {
+            const item = DB.find(CHAVE, id);
+            if (!item) return;
+            document.getElementById("modalTitulo").textContent = "Editar Jogador";
+            document.getElementById("id").value = item.id;
+            document.getElementById("nome").value = item.nome;
+            document.getElementById("apelido").value = item.apelido || "";
+            preencherSelectJogos(item.jogoFavoritoId);
+            modal.style.display = "block";
+        }
+
+        function fecharModal() {
+            modal.style.display = "none";
+        }
+
+        function salvar() {
+            const nome = document.getElementById("nome").value.trim();
+            const apelido = document.getElementById("apelido").value.trim();
+            const jogoFavoritoIdRaw = document.getElementById("jogoFavoritoId").value;
+            const jogoFavoritoId = jogoFavoritoIdRaw ? Number(jogoFavoritoIdRaw) : null;
+            const id = document.getElementById("id").value;
+
+            if (!nome) {
+                alert("O nome é obrigatório.");
+                return;
+            }
+
+            const dados = { nome, apelido, jogoFavoritoId };
+
+            if (id) {
+                DB.update(CHAVE, Number(id), dados);
+            } else {
+                DB.add(CHAVE, dados);
+            }
+
+            fecharModal();
+            listar();
+        }
+
+        function excluir(id) {
+            if (confirm("Tem certeza que deseja excluir este jogador?")) {
+                DB.remove(CHAVE, id);
+                listar();
+            }
+        }
+
+        window.onclick = function(event) {
+            if (event.target === modal) fecharModal();
+        };
+
+        dbReady.then(listar);
+    </script>
+</body>
+</html>

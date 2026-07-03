@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogadores - Sistema de Jogos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>🎮 Sistema de Jogos</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="jogos.html">Jogos</a></li>
+                    <li><a href="jogadores.html" class="active">Jogadores</a></li>
+                    <li><a href="generos.html">Gêneros</a></li>
+                    <li><a href="admin/index.html">Área Administrativa</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Lista de Jogadores</h2>
+        </div>
+
+        <div class="cards-container" id="lista"></div>
+    </main>
+
+    <footer>
+        <div class="container">
+        </div>
+    </footer>
+
+    <script>const DATA_PATH = "data/";</script>
+    <script src="js/db.js"></script>
+    <script>
+        dbReady.then(() => {
+            const jogadores = DB.getAll("jogadores");
+            const jogos = DB.getAll("jogos");
+
+            const nomeJogo = id => (jogos.find(j => j.id === id) || {}).nome || "Nenhum";
+
+            const container = document.getElementById("lista");
+
+            if (jogadores.length === 0) {
+                container.innerHTML = `<p class="empty-state">Nenhum jogador cadastrado ainda. Cadastre pela <a href="admin/jogadores.html" class="link">área administrativa</a>.</p>`;
+            } else {
+                container.innerHTML = jogadores.map(j => `
+                    <div class="card">
+                        <h3>${j.nome}</h3>
+                        <p>
+                            <strong>Apelido:</strong> ${j.apelido || "-"}<br>
+                            <strong>Jogo Favorito:</strong> ${nomeJogo(j.jogoFavoritoId)}
+                        </p>
+                    </div>
+                `).join("");
+            }
+        });
+    </script>
+</body>
+</html>

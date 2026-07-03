@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogos - Sistema de Jogos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>🎮 Sistema de Jogos</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="jogos.html" class="active">Jogos</a></li>
+                    <li><a href="jogadores.html">Jogadores</a></li>
+                    <li><a href="generos.html">Gêneros</a></li>
+                    <li><a href="admin/index.html">Área Administrativa</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Lista de Jogos</h2>
+        </div>
+
+        <div class="cards-container" id="lista"></div>
+    </main>
+
+    <footer>
+        <div class="container">
+        </div>
+    </footer>
+
+    <script>const DATA_PATH = "data/";</script>
+    <script src="js/db.js"></script>
+    <script>
+        dbReady.then(() => {
+            const jogos = DB.getAll("jogos");
+            const generos = DB.getAll("generos");
+            const jogadores = DB.getAll("jogadores");
+
+            const nomeGenero = id => (generos.find(g => g.id === id) || {}).nome || "Desconhecido";
+
+            const container = document.getElementById("lista");
+
+            if (jogos.length === 0) {
+                container.innerHTML = `<p class="empty-state">Nenhum jogo cadastrado ainda. Cadastre pela <a href="admin/jogos.html" class="link">área administrativa</a>.</p>`;
+            } else {
+                container.innerHTML = jogos.map(j => {
+                    const fas = jogadores.filter(p => p.jogoFavoritoId === j.id);
+                    const listaFas = fas.length
+                        ? `<ul class="musicas-list">${fas.map(p => `<li>${p.nome}${p.apelido ? " (" + p.apelido + ")" : ""}</li>`).join("")}</ul>`
+                        : `<p style="color:#999;">Nenhum jogador tem este jogo como favorito.</p>`;
+
+                    return `
+                        <div class="card">
+                            <h3>${j.nome}</h3>
+                            <p>
+                                <strong>Plataforma:</strong> ${j.plataforma || "-"}<br>
+                                <strong>Ano:</strong> ${j.anoLancamento || "-"}<br>
+                                <span class="tag">${nomeGenero(j.generoId)}</span>
+                            </p>
+                            <p style="margin-top:10px;"><strong>Fãs deste jogo:</strong></p>
+                            ${listaFas}
+                        </div>
+                    `;
+                }).join("");
+            }
+        });
+    </script>
+</body>
+</html>
